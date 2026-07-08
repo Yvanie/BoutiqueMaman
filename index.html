@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Huguette Zikoue Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #fcfbfa;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        .login-card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(184, 134, 11, 0.08);
+            background: #ffffff;
+            max-width: 420px;
+            width: 100%;
+        }
+        .btn-gold {
+            background-color: #b8860b;
+            color: white;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-gold:hover {
+            background-color: #966d08;
+            color: white;
+            transform: translateY(-1px);
+        }
+        .logo-img {
+            max-width: 200px;
+            height: auto;
+            object-fit: contain;
+        }
+        .form-control:focus {
+            border-color: #b8860b;
+            box-shadow: 0 0 0 0.25rem rgba(184, 134, 11, 0.25);
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100 p-3">
+
+    <div class="card login-card p-4 text-center">
+        <!-- Remplacement automatique par le logo fourni -->
+        <img src="logo.jpg" alt="Huguette Zikoue Shop Logo" class="logo-img mx-auto mb-3">
+        <h4 class="fw-bold text-dark mb-4">Gestion de la Boutique</h4>
+        
+        <form id="login-form">
+            <div class="mb-3 text-start">
+                <label class="form-label fw-semibold text-secondary">Profil Utilisateur</label>
+                <select id="login-role" class="form-select form-select-lg" required>
+                    <option value="vendeuse">🛒 Vendeuse (Caisse)</option>
+                    <option value="admin">👑 Propriétaire (Maman)</option>
+                </select>
+            </div>
+            <div class="mb-4 text-start">
+                <label class="form-label fw-semibold text-secondary">Code d'accès</label>
+                <input type="password" id="login-pass" class="form-control form-control-lg" placeholder="••••" required>
+            </div>
+            <button type="submit" class="btn btn-gold btn-lg w-100 fw-bold">Se connecter</button>
+            <div id="login-error" class="text-danger mt-3 fw-medium d-none">Code incorrect, veuillez réessayer.</div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const role = document.getElementById('login-role').value;
+            const pass = document.getElementById('login-pass').value;
+            const errorDiv = document.getElementById('login-error');
+
+            // Mots de passe ultra-simples modifiables ici
+            if (role === 'vendeuse' && pass === '1234') {
+                sessionStorage.setItem('userRole', 'vendeuse');
+                window.location.href = 'caisse.html';
+            } else if (role === 'admin' && pass === '0000') {
+                sessionStorage.setItem('userRole', 'admin');
+                window.location.href = 'admin.html';
+            } else {
+                errorDiv.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>

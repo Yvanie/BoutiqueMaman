@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Vente - Caisse</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #fcfbfa; font-family: 'Segoe UI', sans-serif; }
+        .navbar-custom { background-color: #1a1a1a; border-bottom: 3px solid #b8860b; }
+        .card-custom { border: none; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .btn-gold { background-color: #b8860b; color: white; border: none; }
+        .btn-gold:hover { background-color: #966d08; color: white; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark navbar-custom px-3 py-2">
+        <div class="container-fluid">
+            <span class="navbar-brand fw-bold text-warning">🛒 HUGUETTE ZIKOUE SHOP — Caisse</span>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="row g-4 justify-content-center">
+            
+            <!-- FORMULAIRE DE VENTE -->
+            <div class="col-md-5">
+                <div class="card card-custom p-4 bg-white">
+                    <h4 class="fw-bold text-dark mb-3">🛍️ Enregistrer une Vente</h4>
+                    <hr>
+                    <form id="form-膠ente">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Sélectionner l'article</label>
+                            <select id="select-produit" class="form-select" required>
+                                <option value="">-- Chargement des articles... --</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Quantité vendue</label>
+                            <input type="number" id="quantite-vente" class="form-control" value="1" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-gold w-100 fw-bold py-2">Validé et Enregistrer la Vente</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- JOURNAL DE CAISSE DE LA VENDEUSE -->
+            <div class="col-md-7">
+                <div class="card card-custom p-4 bg-white">
+                    <h5 class="fw-bold text-dark mb-3">📋 Mes Ventes de la Journée</h5>
+                    <div class="row g-2 mb-3 text-center">
+                        <div class="col-6">
+                            <div class="p-2 rounded bg-light border">
+                                <small class="text-muted d-block text-uppercase" style="font-size: 11px;">Mon Total Encaissé</small>
+                                <strong class="text-success" id="total-recettes" style="font-size: 16px;">0 FCFA</strong>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded bg-light border">
+                                <small class="text-muted d-block text-uppercase" style="font-size: 11px;">Articles Livrés</small>
+                                <strong class="text-dark" id="total-articles-vendus" style="font-size: 16px;">0 pcs</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive" style="max-height: 300px;">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Article</th>
+                                    <th class="text-center">Taille</th>
+                                    <th class="text-center">Qté</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableau-ventes"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SCRIPTS OBLIGATOIRES -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+</body>
+</html>
