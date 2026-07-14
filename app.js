@@ -71,7 +71,7 @@ if (formVente) {
         e.preventDefault();
         
         const idProduit = parseInt(selectProduit.value);
-        const qteVendue = parseInt(document.getElementById('quantite-vente').value);
+        const qteVendueInput = parseInt(document.getElementById('quantite-vente').value);
         
         if (!idProduit) {
             alert("Veuillez sélectionner un article !");
@@ -85,34 +85,31 @@ if (formVente) {
             return; 
         }
         
-        if (produit.quantite < qteVendue) { 
+        if (produit.quantite < qteVendueInput) { 
             alert(`Stock insuffisant ! Il ne reste que ${produit.quantite} pièces.`); 
             return; 
         }
         
-        // Calcul strict du stock décroissant
+        // Calcul du stock décroissant
         const stockAvantVente = produit.quantite;
-        const nouveauStock = stockAvantVente - qteVendue;
-        const totalVente = produit.prix * qteVendue;
+        const nouveauStock = stockAvantVente - qteVendueInput;
+        const totalVente = produit.prix * qteVendueInput;
         
-        // A. Mise à jour de la nouvelle quantité dans la table 'produits'
+        // A. Mise à jour de la quantité dans la table 'produits'
         const { error: errorStock } = await _supabase
             .from('produits')
             .update({ quantite: nouveauStock })
             .eq('id', idProduit);
             
-        // B. Enregistrement de la vente dans la table 'ventes' avec description du stock
+        // B. Enregistrement de la vente (SANS colonne description pour éviter tout bug)
         const { error: errorVente } = await _supabase
             .from('ventes')
             .insert([{ 
                 matricule: produit.matricule, 
                 produit_nom: produit.nom, 
                 taille: produit.taille, 
-                quantite_vendue: qteVendue, 
-                total: totalVente,
-                // On utilise le champ "notes" ou "description" s'il existe pour fixer l'état du stock. 
-                // Pour éviter tout bug de colonne manquante, on va aussi enregistrer une description textuelle propre.
-                description: `Stock initial : ${stockAvantVente} pcs | Restant après cette vente : ${nouveauStock} pcs`
+                quantite_vendue: qteVendueInput, 
+                total: totalVente
             }]);
             
         if (errorStock || errorVente) { 
@@ -289,22 +286,17 @@ async function chargerHistoriqueVentes() {
             minute: '2-digit' 
         });
 
-        // 📊 CALCUL AUTOMATIQUE DU RESTE POUR LES COMPTES
-        // On cherche le produit dans la liste pour connaître son stock actuel en base de données
+        // Calcul dynamique du stock restant à partir du stock en temps réel
         const produitActuel = listeProduits.find(p => p.matricule === vente.matricule);
-        const qteVendue = parseInt(vente.quantite_vendue || 0);
-        
+        const qteVente = parseInt(vente.quantite_vendue || 0);
         let suiviStockLigne = "";
         
         if (produitActuel) {
-            // Le stock actuel correspond au stock RESTANT
             const restant = produitActuel.quantite;
-            // Le stock original avant cette vente était donc : restant + ce qu'on a vendu
-            const original = restant + qteVendue;
-            
+            const original = restant + qteVente;
             suiviStockLigne = `Stock original : ${original} pcs | Reste : ${restant} pcs`;
         } else {
-            suiviStockLigne = vente.description || "Mise à jour du stock effectuée";
+            suiviStockLigne = "Mise à jour du stock effectuée";
         }
 
         // Côté Admin
@@ -317,7 +309,7 @@ async function chargerHistoriqueVentes() {
                     </td>
                     <td class="text-center"><span class="badge bg-secondary">${vente.taille || 'N/A'}</span></td>
                     <td class="text-center border-start">
-                        <span class="fw-bold text-primary">${qteVendue} vendue(s)</span>
+                        <span class="fw-bold text-primary">${qteVente} vendue(s)</span>
                         <br><small class="text-success fw-bold d-block mt-1" style="font-size: 11px;">${suiviStockLigne}</small>
                     </td>
                     <td class="text-end fw-bold text-success">${parseInt(vente.total || 0).toLocaleString()} FCFA</td>
@@ -325,7 +317,7 @@ async function chargerHistoriqueVentes() {
             `;
         } 
         // Côté Caisse
-      else {
+        else {
             tableauVentes.innerHTML += `
                 <tr>
                     <td>
@@ -337,7 +329,7 @@ async function chargerHistoriqueVentes() {
                         <span class="badge bg-light text-dark border">${vente.taille || 'N/A'}</span>
                     </td>
                     <td class="text-center align-middle fw-bold text-primary">
-                        x${qteVendue}
+                        x${qteVente}
                     </td>
                     <td class="text-end align-middle fw-bold text-success">
                         ${parseInt(vente.total || 0).toLocaleString()} F
