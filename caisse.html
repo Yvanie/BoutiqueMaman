@@ -17,6 +17,7 @@
 
     <nav class="navbar navbar-dark navbar-custom px-3 py-2">
         <div class="container-fluid">
+            <!-- Correction et personnalisation de l'enseigne -->
             <span class="navbar-brand fw-bold text-warning">🛒 HUGUETTE ZIKOUE SHOP — Caisse</span>
         </div>
     </nav>
@@ -29,7 +30,8 @@
                 <div class="card card-custom p-4 bg-white">
                     <h4 class="fw-bold text-dark mb-3">🛍️ Enregistrer une Vente</h4>
                     <hr>
-                    <form id="form-膠ente">
+                    <!-- CORRECTION : ID "form-vente" nettoyé du caractère parasite -->
+                    <form id="form-vente">
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Sélectionner l'article</label>
                             <select id="select-produit" class="form-select" required>
@@ -40,12 +42,12 @@
                             <label class="form-label small fw-bold">Quantité vendue</label>
                             <input type="number" id="quantite-vente" class="form-control" value="1" min="1" required>
                         </div>
-                        <button type="submit" class="btn btn-gold w-100 fw-bold py-2">Validé et Enregistrer la Vente</button>
+                        <button type="submit" class="btn btn-gold w-100 fw-bold py-2">Valider et Enregistrer</button>
                     </form>
                 </div>
             </div>
 
-            <!-- JOURNAL DE CAISSE DE LA VENDEUSE -->
+            <!-- JOURNAL DE CAISSE -->
             <div class="col-md-7">
                 <div class="card card-custom p-4 bg-white">
                     <h5 class="fw-bold text-dark mb-3">📋 Mes Ventes de la Journée</h5>
@@ -82,7 +84,7 @@
         </div>
     </div>
 
-    <!-- SCRIPTS OBLIGATOIRES -->
+    <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js"></script>
 </body>

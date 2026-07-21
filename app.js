@@ -1,28 +1,22 @@
-
-//const SUPABASE_URL = "https://tnjxqiwtpxdtzmizuqhx.supabase.co/rest/v1/";
 const SUPABASE_URL = "https://tnjxqiwtpxdtzmizuqhx.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRuanhxaXd0cHhkdHptaXp1cWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNzc1MDAsImV4cCI6MjA5ODk1MzUwMH0.Sfsj0wILATpRwXVGY4ppCPkmDNHqXbQJolWe1Yx_ceo";
 
 const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Variables globales de l'application
 let listeProduits = [];
 let idProduitEnModification = null;
 let pageActuelle = 1;
 const articlesParPage = 10;
 let rechercheTerme = "";
 
-// Sélection automatique des éléments HTML
+// Sélections DOM
 const formStock = document.getElementById('form-stock');
-const formVente = document.getElementById('form-vente');
+const formVente = document.getElementById('form-vente'); // Fonctionnera parfaitement maintenant !
 const selectProduit = document.getElementById('select-produit');
 const tableauStock = document.getElementById('tableau-stock');
 const tableauVentes = document.getElementById('tableau-ventes');
 const searchStock = document.getElementById('search-stock');
 
-// ==========================================
-// 1. LANCEMENT ET CHARGEMENT DES DONNÉES
-// ==========================================
 async function initialiserApplication() {
     try {
         await chargerDonneesProduits();
@@ -50,9 +44,6 @@ async function chargerDonneesProduits() {
     if (selectProduit) rafraichirListeDeroulanteVentes();
 }
 
-// ==========================================
-// 2. LOGIQUE DE L'ESPACE CAISSE (VENDEUSE)
-// ==========================================
 function rafraichirListeDeroulanteVentes() {
     if (!selectProduit) return;
     selectProduit.innerHTML = '<option value="">-- Sélectionner l\'article --</option>';
@@ -90,18 +81,17 @@ if (formVente) {
             return; 
         }
         
-        // Calcul du stock décroissant
         const stockAvantVente = produit.quantite;
         const nouveauStock = stockAvantVente - qteVendueInput;
         const totalVente = produit.prix * qteVendueInput;
         
-        // A. Mise à jour de la quantité dans la table 'produits'
+        // A. Mise à jour de la quantité
         const { error: errorStock } = await _supabase
             .from('produits')
             .update({ quantite: nouveauStock })
             .eq('id', idProduit);
             
-        // B. Enregistrement de la vente (SANS colonne description pour éviter tout bug)
+        // B. Enregistrement de la vente
         const { error: errorVente } = await _supabase
             .from('ventes')
             .insert([{ 
@@ -122,9 +112,6 @@ if (formVente) {
     });
 }
 
-// ==========================================
-// 3. LOGIQUE DE L'ESPACE ADMIN (PATRONNE)
-// ==========================================
 function filtrerEtAfficherStock() {
     if (!tableauStock) return;
 
@@ -256,10 +243,6 @@ if (searchStock) {
     });
 }
 
-// ==========================================
-// 4. HISTORIQUE CLAIR ET EVOLUTIF DES VENTES
-// ==========================================
-// --- AFFICHAGE DE L'HISTORIQUE ULTRA-PRÉCIS POUR LES COMPTES ---
 async function chargerHistoriqueVentes() {
     if (!tableauVentes) return;
 
@@ -286,7 +269,6 @@ async function chargerHistoriqueVentes() {
             minute: '2-digit' 
         });
 
-        // Calcul dynamique du stock restant à partir du stock en temps réel
         const produitActuel = listeProduits.find(p => p.matricule === vente.matricule);
         const qteVente = parseInt(vente.quantite_vendue || 0);
         let suiviStockLigne = "";
@@ -299,44 +281,25 @@ async function chargerHistoriqueVentes() {
             suiviStockLigne = "Mise à jour du stock effectuée";
         }
 
-        // Côté Admin
-        if (document.getElementById('compte-ventes-badge') || tableauVentes.closest('.col-lg-8')) {
-            tableauVentes.innerHTML += `
-                <tr>
-                    <td>
-                        <strong>${vente.produit_nom || ''}</strong>
-                        <br><small class="text-muted">${heureFormatee} • Ref: ${vente.matricule || ''}</small>
-                    </td>
-                    <td class="text-center"><span class="badge bg-secondary">${vente.taille || 'N/A'}</span></td>
-                    <td class="text-center border-start">
-                        <span class="fw-bold text-primary">${qteVente} vendue(s)</span>
-                        <br><small class="text-success fw-bold d-block mt-1" style="font-size: 11px;">${suiviStockLigne}</small>
-                    </td>
-                    <td class="text-end fw-bold text-success">${parseInt(vente.total || 0).toLocaleString()} FCFA</td>
-                </tr>
-            `;
-        } 
-        // Côté Caisse
-        else {
-            tableauVentes.innerHTML += `
-                <tr>
-                    <td>
-                        <strong class="text-dark">${vente.produit_nom || ''}</strong>
-                        <br><small class="text-muted">${heureFormatee} • ${vente.matricule || ''}</small>
-                        <br><small class="text-success fw-bold d-block mt-1" style="font-size: 11px;">📊 ${suiviStockLigne}</small>
-                    </td>
-                    <td class="text-center align-middle">
-                        <span class="badge bg-light text-dark border">${vente.taille || 'N/A'}</span>
-                    </td>
-                    <td class="text-center align-middle fw-bold text-primary">
-                        x${qteVente}
-                    </td>
-                    <td class="text-end align-middle fw-bold text-success">
-                        ${parseInt(vente.total || 0).toLocaleString()} F
-                    </td>
-                </tr>
-            `;
-        }
+        // Vue Caisse
+        tableauVentes.innerHTML += `
+            <tr>
+                <td>
+                    <strong class="text-dark">${vente.produit_nom || ''}</strong>
+                    <br><small class="text-muted">${heureFormatee} • ${vente.matricule || ''}</small>
+                    <br><small class="text-success fw-bold d-block mt-1" style="font-size: 11px;">📊 ${suiviStockLigne}</small>
+                </td>
+                <td class="text-center align-middle">
+                    <span class="badge bg-light text-dark border">${vente.taille || 'N/A'}</span>
+                </td>
+                <td class="text-center align-middle fw-bold text-primary">
+                    x${qteVente}
+                </td>
+                <td class="text-end align-middle fw-bold text-success">
+                    ${parseInt(vente.total || 0).toLocaleString()} F
+                </td>
+            </tr>
+        `;
     });
     
     if (document.getElementById('total-recettes')) {
